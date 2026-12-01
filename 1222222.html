@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多功能側邊選單系統</title>
+    <!-- Font Awesome 圖標庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js 圖表庫 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0b0c10; color: #fff; display: flex; height: 100vh; overflow: hidden; }
+
+        /* 左側垂直選單 */
+        .vertical-menu {
+            display: flex; flex-direction: column; width: 70px; background-color: #16171d;
+            border-radius: 16px; padding: 10px 0; margin: 15px 0 15px 15px; height: calc(100vh - 30px);
+            z-index: 100; flex-shrink: 0;
+        }
+        .menu-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #8a8a93; text-decoration: none; padding: 16px 0; font-size: 11px;
+            position: relative; cursor: pointer; transition: 0.3s;
+            border: none; background: none; width: 100%;
+        }
+        .menu-item i { font-size: 18px; margin-bottom: 6px; }
+        .menu-item:hover, .menu-item.active { color: #ffffff; }
+        .menu-item::before {
+            content: ''; position: absolute; left: 0; width: 4px; height: 0;
+            background-color: #3b82f6; border-radius: 0 4px 4px 0; transition: height 0.3s;
+        }
+        .menu-item.active::before { height: 60%; }
+        .badge { position: absolute; top: 12px; right: 18px; width: 8px; height: 8px; background-color: #ef4444; border-radius: 50%; }
+
+        /* 右側主區域 */
+        .main-content { flex: 1; height: 100vh; overflow-y: auto; background-color: #0d0e12; }
+        .tab-content { display: none; width: 100%; height: 100%; }
+        .tab-content.active { display: block; }
+
+        /* iframe 填滿樣式 */
+        .content-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* --- 內部面板樣式 --- */
+        .panel-container { padding: 40px; }
+        .panel-header { margin-bottom: 30px; }
+        .panel-header h2 { font-size: 28px; color: #3b82f6; margin-bottom: 8px; }
+        .panel-header p { color: #8a8a93; font-size: 14px; }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+        .chart-card {
+            background-color: #16171d;
+            border: 1px solid #282932;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .chart-card h3 {
+            font-size: 16px;
+            color: #d1d5db;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .chart-card h3 i { color: #3b82f6; }
+        .chart-wrapper { position: relative; height: 260px; width: 100%; }
+
+        .info-card {
+            background-color: #16171d;
+            border: 1px solid #282932;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            color: #d1d5db;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 左側選單 -->
+    <div class="vertical-menu">
+        <button class="menu-item active" data-tab="home">
+            <i class="fa-solid fa-house"></i>
+            <span>首頁</span>
+        </button>
+        <button class="menu-item" data-tab="data">
+            <i class="fa-solid fa-chart-simple"></i>
+            <span>數據</span>
+        </button>
+        <button class="menu-item" data-tab="wiki">
+            <i class="fa-solid fa-book"></i>
+            <span>維基百科</span>
+        </button>
+        <!-- 成績查詢：獨立按鈕 (點擊另開新分頁) -->
+        <button class="menu-item" id="grade-btn">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>成績查詢</span>
+        </button>
+        <button class="menu-item" data-tab="notifications">
+            <i class="fa-solid fa-bell"></i>
+            <span class="badge"></span>
+            <span>通知</span>
+        </button>
+        <button class="menu-item" data-tab="user">
+            <i class="fa-solid fa-user"></i>
+            <span>用戶</span>
+        </button>
+        <button class="menu-item" data-tab="settings">
+            <i class="fa-solid fa-gear"></i>
+            <span>設定</span>
+        </button>
+    </div>
+
+    <!-- 右側內容切換區 -->
+    <div class="main-content">
+        <!-- 1. 首頁 -->
+        <div id="home" class="tab-content active">
+            <iframe class="content-iframe" src="https://preview--id-glimpse-preview-portal.lovable.app/?__lovable_receipt=mat_29rdhbqbz799h9zym9fshp4gqg"></iframe>
+        </div>
+
+        <!-- 2. 數據面板 -->
+        <div id="data" class="tab-content" style="overflow-y: auto;">
+            <div class="panel-container">
+                <div class="panel-header">
+                    <h2>數據分析儀表板</h2>
+                    <p>實時監控成員人氣、作品觀看量、留言互動與會員成長趨勢</p>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3><i class="fa-solid fa-users"></i> 成員熱度與關注度統計</h3>
+                        <div class="chart-wrapper"><canvas id="memberChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fa-solid fa-music"></i> 熱門作品累積觀看數 (萬次)</h3>
+                        <div class="chart-wrapper"><canvas id="workChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fa-solid fa-comments"></i> 留言板討論主題分布</h3>
+                        <div class="chart-wrapper"><canvas id="commentChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fa-solid fa-user-plus"></i> 月度會員註冊成長趨勢</h3>
+                        <div class="chart-wrapper"><canvas id="memberGrowthChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 維基百科 (aespa) -->
+        <div id="wiki" class="tab-content">
+            <iframe class="content-iframe" src="https://zh.wikipedia.org/wiki/Aespa"></iframe>
+        </div>
+
+        <!-- 4. 通知面板 -->
+        <div id="notifications" class="tab-content" style="overflow-y: auto;">
+            <div class="panel-container">
+                <div class="panel-header">
+                    <h2>系統通知訊息</h2>
+                    <p>您近期收到的所有重要公告與提醒</p>
+                </div>
+                <div class="info-card">
+                    <h4 style="color: #3b82f6; margin-bottom: 5px;"><i class="fa-solid fa-circle-info"></i> 系統更新通知</h4>
+                    <p style="color: #8a8a93; font-size: 14px;">成績查詢按鈕已設定為在新分頁獨立開啟連結。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. 用戶面板 -->
+        <div id="user" class="tab-content" style="overflow-y: auto;">
+            <div class="panel-container">
+                <div class="panel-header">
+                    <h2>用戶個人中心</h2>
+                    <p>管理您的帳號資訊與偏好設定</p>
+                </div>
+                <div class="info-card">
+                    <p><strong>使用者名稱：</strong> Administrator</p>
+                    <p><strong>權限等級：</strong> 高級管理員</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. 設定面板 -->
+        <div id="settings" class="tab-content" style="overflow-y: auto;">
+            <div class="panel-container">
+                <div class="panel-header">
+                    <h2>系統設定</h2>
+                    <p>調整介面風格與系統參數</p>
+                </div>
+                <div class="info-card">
+                    <p>目前佈景主題：<strong>暗黑科技風 (Dark Mode)</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 互動與圖表繪製邏輯 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuItems = document.querySelectorAll('.vertical-menu .menu-item[data-tab]');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            // 右側切換分頁邏輯
+            menuItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.vertical-menu .menu-item').forEach(i => i.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+
+                    item.classList.add('active');
+                    const targetTab = item.getAttribute('data-tab');
+                    const targetElement = document.getElementById(targetTab);
+                    if (targetElement) {
+                        targetElement.classList.add('active');
+                    }
+                });
+            });
+
+            // 成績查詢按鈕：點擊開啟新分頁
+            const gradeBtn = document.getElementById('grade-btn');
+            if (gradeBtn) {
+                gradeBtn.addEventListener('click', () => {
+                    window.open('https://notebook.google.com/notebook/37de2548-ca5b-449f-a448-0b39f6f22ba0/preview', '_blank');
+                });
+            }
+
+            // 初始化 Chart.js 圖表
+            try {
+                new Chart(document.getElementById('memberChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Karina', 'Giselle', 'Winter', 'Ningning'],
+                        datasets: [{ label: '關注粉絲數 (萬)', data: [420, 310, 405, 330], backgroundColor: ['#a855f7', '#ec4899', '#3b82f6', '#06b6d4'], borderRadius: 8 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+
+                new Chart(document.getElementById('workChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Black Mamba', 'Next Level', 'Savage', 'Drama', 'Armageddon'],
+                        datasets: [{ label: 'MV 觀看次數 (萬)', data: [26000, 28000, 24000, 19000, 15000], backgroundColor: '#3b82f6', borderRadius: 6 }]
+                    },
+                    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+
+                new Chart(document.getElementById('commentChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['歌曲心得', '應援加油', '舞台討論', '周邊選購', '其他'],
+                        datasets: [{ data: [40, 25, 20, 10, 5], backgroundColor: ['#a855f7', '#3b82f6', '#10b981', '#f59e0b', '#6b7280'], borderWidth: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#d1d5db' } } } }
+                });
+
+                new Chart(document.getElementById('memberGrowthChart'), {
+                    type: 'line',
+                    data: {
+                        labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+                        datasets: [{ label: '新增註冊會員數', data: [1200, 1900, 3000, 4800, 5600, 7200], borderColor: '#a855f7', backgroundColor: 'rgba(168, 85, 247, 0.15)', fill: true, tension: 0.4 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            } catch (e) {
+                console.log("Chart initialization error: ", e);
+            }
+        });
+    </script>
+</body>
+</html>
